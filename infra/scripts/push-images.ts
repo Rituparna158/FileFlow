@@ -71,7 +71,18 @@ for (const app of ['api', 'worker']) {
   const repositoryUri = await getRepositoryUri(repository);
   await logIn(repositoryUri);
   const image = `${repositoryUri}:${tag}`;
-  run('docker', ['build', '--platform', 'linux/amd64', '-f', `apps/${app}/Dockerfile`, '-t', image, '.']);
+  // One image per tag, without a separate build record, so the "keep 5 images" rule counts images
+  run('docker', [
+    'build',
+    '--platform',
+    'linux/amd64',
+    '--provenance=false',
+    '-f',
+    `apps/${app}/Dockerfile`,
+    '-t',
+    image,
+    '.',
+  ]);
   run('docker', ['push', image]);
   console.log(`Pushed ${image}`);
 }

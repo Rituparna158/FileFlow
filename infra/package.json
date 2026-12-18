@@ -10,6 +10,7 @@
     "local:deploy": "cdklocal deploy FileFlowApp -c local=true --require-approval never --outputs-file local/outputs.json",
     "local:foundation": "cdklocal deploy FileFlowFoundation -c local=true --require-approval never",
     "local:images": "tsx --env-file=../.env.local scripts/push-images.ts",
+    "local:hosting": "cdklocal deploy FileFlowApp -c local=true -c hosting=true --require-approval never --outputs-file local/outputs.json",
     "local:env": "tsx scripts/write-local-env.ts",
     "local:check": "tsx scripts/check-local.ts",
     "local:queues": "tsx --env-file=../.env.local scripts/show-queues.ts",

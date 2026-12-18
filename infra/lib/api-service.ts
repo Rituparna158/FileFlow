@@ -9,6 +9,7 @@ import {
 import type { ISecret } from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
 import { ContainerService } from './container-service.js';
+import { LOCAL } from './local.js';
 import type { Network } from './network.js';
 import { allowObjects } from './permissions.js';
 import type { Storage } from './storage.js';
@@ -22,6 +23,7 @@ export interface ApiServiceProps {
   repository: IRepository;
   imageTag: string;
   originSecret: ISecret;
+  isLocal: boolean;
 }
 
 export class ApiService extends Construct {
@@ -37,8 +39,11 @@ export class ApiService extends Construct {
       securityGroup: network.apiSecurityGroup,
       repository: props.repository,
       imageTag: props.imageTag,
+      isLocal: props.isLocal,
       port: API_PORT,
       environment: {
+        // Upload and download links are opened by the browser, outside Docker
+        ...(props.isLocal ? { AWS_ENDPOINT_URL_S3: LOCAL.endpointFromBrowser } : {}),
         PORT: String(API_PORT),
         UPLOADS_BUCKET: storage.uploadsBucket.bucketName,
         OUTPUTS_BUCKET: storage.outputsBucket.bucketName,

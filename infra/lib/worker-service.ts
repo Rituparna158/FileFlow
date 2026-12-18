@@ -12,6 +12,7 @@ export interface WorkerServiceProps {
   storage: Storage;
   repository: IRepository;
   imageTag: string;
+  isLocal: boolean;
 }
 
 export class WorkerService extends Construct {
@@ -25,6 +26,7 @@ export class WorkerService extends Construct {
       securityGroup: network.workerSecurityGroup,
       repository: props.repository,
       imageTag: props.imageTag,
+      isLocal: props.isLocal,
       environment: {
         UPLOADS_BUCKET: storage.uploadsBucket.bucketName,
         OUTPUTS_BUCKET: storage.outputsBucket.bucketName,

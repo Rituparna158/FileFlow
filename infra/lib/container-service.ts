@@ -1,4 +1,4 @@
-import { Duration } from 'aws-cdk-lib';
+import { Duration, Stack } from 'aws-cdk-lib';
 import { SubnetType, type SecurityGroup } from 'aws-cdk-lib/aws-ec2';
 import type { IRepository } from 'aws-cdk-lib/aws-ecr';
 import {
@@ -11,6 +11,7 @@ import {
 } from 'aws-cdk-lib/aws-ecs';
 import type { IRole } from 'aws-cdk-lib/aws-iam';
 import { Construct } from 'constructs';
+import { LOCAL } from './local.js';
 import { createLogGroup } from './logs.js';
 import type { Network } from './network.js';
 
@@ -23,6 +24,7 @@ export interface ContainerServiceProps {
   environment: Record<string, string>;
   secrets?: Record<string, Secret>;
   port?: number;
+  isLocal: boolean;
 }
 
 /** One container on Fargate, in the private subnets, with its own role and logs. */
@@ -36,7 +38,12 @@ export class ContainerService extends Construct {
     const task = new FargateTaskDefinition(this, 'Task', { cpu: 256, memoryLimitMiB: 512 });
     task.addContainer('Container', {
       image: ContainerImage.fromEcrRepository(props.repository, props.imageTag),
-      environment: props.environment,
+      environment: {
+        ...(props.isLocal
+          ? { AWS_ENDPOINT_URL: LOCAL.endpointFromContainers, AWS_REGION: Stack.of(this).region }
+          : {}),
+        ...props.environment,
+      },
       secrets: props.secrets,
       portMappings: props.port ? [{ containerPort: props.port }] : undefined,
       logging: LogDrivers.awsLogs({ logGroup: createLogGroup(this), streamPrefix: 'task' }),

@@ -22,12 +22,33 @@ const appStack = new AppStack(app, 'App', {
     apiRepository: foundationStack.apiRepository,
     workerRepository: foundationStack.workerRepository,
     imageTag: 'abc123',
-    webBuildFolder,
-    alertEmail,
+    website: { webBuildFolder, alertEmail },
   },
 });
 const foundation = Template.fromStack(foundationStack);
 const template = Template.fromStack(appStack);
+
+const localApp = new App({ context: { 'aws:cdk:bundling-stacks': [] } });
+const localFoundation = new FoundationStack(localApp, 'LocalFoundation');
+const local = Template.fromStack(
+  new AppStack(localApp, 'LocalApp', {
+    isLocal: true,
+    hosting: {
+      apiRepository: localFoundation.apiRepository,
+      workerRepository: localFoundation.workerRepository,
+      imageTag: 'abc123',
+    },
+  }),
+);
+
+function containerEnvironment(stack: Template): string[] {
+  const definitions = Object.values(stack.findResources('AWS::ECS::TaskDefinition'));
+  return definitions.flatMap((definition) =>
+    definition.Properties.ContainerDefinitions[0].Environment.map(
+      ({ Name }: { Name: string }) => Name,
+    ),
+  );
+}
 
 interface Statement {
   Effect: string;
@@ -143,9 +164,27 @@ test('a budget alert is created before the app', () => {
 });
 
 test('the local foundation has both image repositories and no budget', () => {
-  const local = Template.fromStack(new FoundationStack(new App(), 'LocalFoundation'));
-  local.resourceCountIs('AWS::ECR::Repository', 2);
-  local.resourceCountIs('AWS::Budgets::Budget', 0);
+  const localRepositories = Template.fromStack(localFoundation);
+  localRepositories.resourceCountIs('AWS::ECR::Repository', 2);
+  localRepositories.resourceCountIs('AWS::Budgets::Budget', 0);
+});
+
+test('on AWS, containers use the real AWS endpoints', () => {
+  assert.equal(containerEnvironment(template).includes('AWS_ENDPOINT_URL'), false);
+});
+
+test('locally, both containers reach the emulator and the API signs links for the browser', () => {
+  const names = containerEnvironment(local);
+  assert.equal(names.filter((name) => name === 'AWS_ENDPOINT_URL').length, 2);
+  assert.equal(names.filter((name) => name === 'AWS_ENDPOINT_URL_S3').length, 1);
+});
+
+test('locally, the services run without CloudFront or alarms yet', () => {
+  local.resourceCountIs('AWS::ECS::Service', 2);
+  local.resourceCountIs('AWS::ElasticLoadBalancingV2::LoadBalancer', 1);
+  local.resourceCountIs('AWS::SecretsManager::Secret', 1);
+  local.resourceCountIs('AWS::CloudFront::Distribution', 0);
+  local.resourceCountIs('AWS::CloudWatch::Alarm', 0);
 });
 
 test('cdk destroy removes everything that stores data', () => {

@@ -10,6 +10,10 @@ import {
 } from 'aws-cdk-lib/aws-ec2';
 import { Construct } from 'constructs';
 
+export interface NetworkProps {
+  isLocal: boolean;
+}
+
 /**
  * Only the load balancer is public. The containers have no internet access at all:
  * they reach AWS services through VPC endpoints.
@@ -20,7 +24,7 @@ export class Network extends Construct {
   readonly apiSecurityGroup: SecurityGroup;
   readonly workerSecurityGroup: SecurityGroup;
 
-  constructor(scope: Construct, id: string) {
+  constructor(scope: Construct, id: string, { isLocal }: NetworkProps) {
     super(scope, id);
 
     this.vpc = new Vpc(this, 'Vpc', {
@@ -47,7 +51,12 @@ export class Network extends Construct {
       description: 'Worker: accepts nothing',
     });
 
-    this.allowCloudFront();
+    if (isLocal) {
+      // The emulator has no CloudFront address list, and its load balancer is reached from the laptop.
+      this.loadBalancerSecurityGroup.addIngressRule(Peer.anyIpv4(), Port.tcp(80), 'Local emulator');
+    } else {
+      this.allowCloudFront();
+    }
     this.addEndpoints();
   }
 

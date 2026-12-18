@@ -13,14 +13,21 @@ services:
   # Floci pretends to be AWS on http://localhost:4566
   aws:
     image: floci/floci:2.7.0
-    ports: ["127.0.0.1:4566:4566"]
+    ports:
+      - "127.0.0.1:4566:4566"
+      # The load balancer's port 80, when the API runs on ECS
+      - "127.0.0.1:4580:80"
     environment:
       # Address that the other containers, including Lambda, use to reach Floci
       FLOCI_HOSTNAME: aws
       # Docker Desktop cannot reach image addresses like 000000000000.dkr.ecr.us-east-1.localhost
       FLOCI_SERVICES_ECR_URI_STYLE: path
+      # ECS containers join this network, so they reach Floci as `aws`
+      FLOCI_SERVICES_ECS_DOCKER_NETWORK: fileflow
+      # ECS containers get keys for their own IAM role, as on AWS
+      FLOCI_SERVICES_ECS_TASK_ROLE_CREDENTIALS_ENABLED: "true"
     volumes:
-      # Lets Floci start real Docker containers for Lambda functions
+      # Lets Floci start real Docker containers for Lambda functions and ECS tasks
       - /var/run/docker.sock:/var/run/docker.sock
 
   api:
@@ -56,3 +63,8 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+networks:
+  default:
+    # Fixed name, used by FLOCI_SERVICES_ECS_DOCKER_NETWORK above
+    name: fileflow

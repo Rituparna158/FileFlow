@@ -19,6 +19,7 @@
     "local:logs": "docker compose -f infra/local/docker-compose.yml logs -f",
     "local:deploy": "npm run local:bootstrap -w infra && npm run local:deploy -w infra && npm run local:env -w infra",
     "local:images": "npm run local:foundation -w infra && npm run local:images -w infra",
+    "local:hosting": "npm run local:images && npm run local:hosting -w infra && npm run local:env -w infra",
     "local:check": "npm run local:check -w infra",
     "local:start": "npm run local:up && npm run local:deploy && npm run local:check",
     "dev": "concurrently -k -n api,worker,web -c blue,magenta,green \"npm run dev -w apps/api\" \"npm run dev -w apps/worker\" \"npm run dev -w apps/web\"",
