@@ -17,6 +17,8 @@ services:
     environment:
       # Address that the other containers, including Lambda, use to reach Floci
       FLOCI_HOSTNAME: aws
+      # Docker Desktop cannot reach image addresses like 000000000000.dkr.ecr.us-east-1.localhost
+      FLOCI_SERVICES_ECR_URI_STYLE: path
     volumes:
       # Lets Floci start real Docker containers for Lambda functions
       - /var/run/docker.sock:/var/run/docker.sock
