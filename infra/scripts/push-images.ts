@@ -29,13 +29,14 @@ function checkEverythingIsCommitted() {
   if (changes) throw new Error('Commit your changes first: images are tagged with the commit');
 }
 
-async function logIn(): Promise<void> {
+/** Logs in to the host of the repository address, which the local emulator reports correctly. */
+async function logIn(repositoryUri: string): Promise<void> {
   const { authorizationData } = await ecr.send(new GetAuthorizationTokenCommand());
-  const { authorizationToken, proxyEndpoint } = authorizationData?.[0] ?? {};
-  if (!authorizationToken || !proxyEndpoint) throw new Error('ECR did not return a login');
+  const authorizationToken = authorizationData?.[0]?.authorizationToken;
+  if (!authorizationToken) throw new Error('ECR did not return a login');
 
   const password = Buffer.from(authorizationToken, 'base64').toString().replace(/^AWS:/, '');
-  const registry = new URL(proxyEndpoint).host;
+  const registry = repositoryUri.slice(0, repositoryUri.indexOf('/'));
   run('docker', ['login', '--username', 'AWS', '--password-stdin', registry], password);
 }
 
@@ -60,7 +61,6 @@ async function isPushed(repositoryName: string): Promise<boolean> {
 }
 
 checkEverythingIsCommitted();
-await logIn();
 
 for (const app of ['api', 'worker']) {
   const repository = `fileflow-${app}`;
@@ -68,7 +68,9 @@ for (const app of ['api', 'worker']) {
     console.log(`${repository}:${tag} is already in ECR`);
     continue;
   }
-  const image = `${await getRepositoryUri(repository)}:${tag}`;
+  const repositoryUri = await getRepositoryUri(repository);
+  await logIn(repositoryUri);
+  const image = `${repositoryUri}:${tag}`;
   run('docker', ['build', '--platform', 'linux/amd64', '-f', `apps/${app}/Dockerfile`, '-t', image, '.']);
   run('docker', ['push', image]);
   console.log(`Pushed ${image}`);
