@@ -6,6 +6,7 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "tsx --test test/*.test.ts",
+    "local:reset": "tsx scripts/reset-local.ts",
     "local:bootstrap": "cdklocal bootstrap -c local=true",
     "local:deploy": "cdklocal deploy FileFlowApp -c local=true --require-approval never --outputs-file local/outputs.json",
     "local:foundation": "cdklocal deploy FileFlowFoundation -c local=true --require-approval never",
