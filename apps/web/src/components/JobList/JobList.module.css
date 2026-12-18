@@ -1,0 +1,45 @@
+.heading {
+  margin-bottom: 0.875rem;
+  font-size: 1.25rem;
+}
+
+.card {
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.card > * + * {
+  border-top: 1px solid var(--border);
+}
+
+.error {
+  margin-bottom: 0.875rem;
+  padding: 0.75rem 1rem;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: var(--radius-small);
+}
+
+.empty {
+  padding: 3rem 1.5rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.empty > * + * {
+  border: 0;
+}
+
+.emptyTitle {
+  color: var(--text);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.placeholder {
+  height: 4.75rem;
+  background: linear-gradient(var(--background), var(--background)) 1.25rem center / 45% 1rem
+    no-repeat;
+}

@@ -1,0 +1,56 @@
+name: fileflow
+
+x-app: &app
+  profiles: [app]
+  env_file:
+    - path: ../../.env.local
+      required: false
+  depends_on:
+    aws:
+      condition: service_healthy
+
+services:
+  # Floci pretends to be AWS on http://localhost:4566
+  aws:
+    image: floci/floci:2.7.0
+    ports: ["127.0.0.1:4566:4566"]
+    environment:
+      # Address that the other containers, including Lambda, use to reach Floci
+      FLOCI_HOSTNAME: aws
+    volumes:
+      # Lets Floci start real Docker containers for Lambda functions
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  api:
+    <<: *app
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    environment:
+      AWS_ENDPOINT_URL: http://aws:4566
+      # Upload and download links are opened by the browser, outside Docker
+      AWS_ENDPOINT_URL_S3: http://localhost:4566
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      retries: 5
+
+  worker:
+    <<: *app
+    build:
+      context: ../..
+      dockerfile: apps/worker/Dockerfile
+    # Time for the last queue request and job to finish
+    stop_grace_period: 30s
+    environment:
+      AWS_ENDPOINT_URL: http://aws:4566
+
+  web:
+    profiles: [app]
+    build:
+      context: ../..
+      dockerfile: infra/local/web/Dockerfile
+    ports: ["127.0.0.1:5173:80"]
+    depends_on:
+      api:
+        condition: service_healthy

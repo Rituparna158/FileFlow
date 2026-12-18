@@ -1,0 +1,37 @@
+{
+  "name": "@fileflow/infra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsx --test test/*.test.ts",
+    "local:bootstrap": "cdklocal bootstrap -c local=true",
+    "local:deploy": "cdklocal deploy FileFlowApp -c local=true --require-approval never --outputs-file local/outputs.json",
+    "local:foundation": "cdklocal deploy FileFlowFoundation -c local=true --require-approval never",
+    "local:images": "tsx --env-file=../.env.local scripts/push-images.ts",
+    "local:env": "tsx scripts/write-local-env.ts",
+    "local:check": "tsx scripts/check-local.ts",
+    "local:queues": "tsx --env-file=../.env.local scripts/show-queues.ts",
+    "aws:foundation": "cdk deploy FileFlowFoundation",
+    "aws:images": "tsx scripts/push-images.ts",
+    "aws:diff": "cdk diff",
+    "aws:deploy": "cdk deploy FileFlowApp --outputs-file aws-outputs.json",
+    "aws:destroy": "cdk destroy --all",
+    "app:check": "tsx --env-file=../.env.local scripts/check-app.ts"
+  },
+  "dependencies": {
+    "@fileflow/shared": "^0.1.0",
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1191.0",
+    "@aws-sdk/client-ecr": "^3.1192.0",
+    "@aws-sdk/client-s3": "^3.1191.0",
+    "@aws-sdk/client-sqs": "^3.1191.0",
+    "aws-cdk": "^2.1151.0",
+    "aws-cdk-local": "^3.1.0",
+    "esbuild": "^0.28.2"
+  }
+}
