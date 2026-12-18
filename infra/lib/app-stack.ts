@@ -13,17 +13,17 @@ import { Website } from './website.js';
 import { WorkerService } from './worker-service.js';
 
 export interface WebsiteSettings {
-  /** Folder with the built React app. */
-  webBuildFolder: string;
-  alertEmail: string;
+  /** Folder with the built React app. Locally, `npm run local:website` uploads it instead. */
+  webBuildFolder?: string;
+  /** Where alarms are emailed. Locally they only change state. */
+  alertEmail?: string;
 }
 
 export interface HostingProps {
   apiRepository: IRepository;
   workerRepository: IRepository;
   imageTag: string;
-  /** CloudFront and the alarms. Not on the local emulator yet. */
-  website?: WebsiteSettings;
+  website: WebsiteSettings;
 }
 
 export interface AppStackProps extends StackProps {
@@ -39,10 +39,8 @@ export class AppStack extends Stack {
 
     const storage = new Storage(this, 'Storage', { isLocal });
     const validator = new UploadValidator(this, 'UploadValidator', storage);
-    const website = hosting?.website;
-
     if (hosting) this.addServices(hosting, storage, isLocal, validator);
-    if (!website) storage.allowUploadsFrom(LOCAL.webOrigin);
+    if (isLocal) storage.allowUploadsFrom(LOCAL.webOrigin);
 
     new CfnOutput(this, 'UploadsBucketName', { value: storage.uploadsBucket.bucketName });
     new CfnOutput(this, 'OutputsBucketName', { value: storage.outputsBucket.bucketName });
@@ -84,20 +82,23 @@ export class AppStack extends Stack {
       repository: hosting.workerRepository,
     });
 
-    if (isLocal) new CfnOutput(this, 'ApiUrl', { value: LOCAL.loadBalancerUrl });
-    if (!website) return;
-
     const site = new Website(this, 'Website', {
       buildFolder: website.webBuildFolder,
       apiLoadBalancer: api.loadBalancer,
       originSecret,
+      isLocal,
     });
-    storage.allowUploadsFrom(site.url);
+    storage.allowUploadsFrom(isLocal ? LOCAL.cloudFrontOrigins : site.url);
     new Monitoring(this, 'Monitoring', {
       alertEmail: website.alertEmail,
       deadLetterQueue: storage.deadLetterQueue,
       validatorFunction: validator.function,
     });
+
     new CfnOutput(this, 'AppUrl', { value: site.url });
+    if (isLocal) {
+      new CfnOutput(this, 'ApiUrl', { value: LOCAL.loadBalancerUrl });
+      new CfnOutput(this, 'WebsiteBucketName', { value: site.bucket.bucketName });
+    }
   }
 }

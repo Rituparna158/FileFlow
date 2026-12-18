@@ -10,4 +10,10 @@ export const LOCAL = {
   loadBalancerUrl: 'http://localhost:4580',
   /** Where Docker pushes and pulls images, with the path style set in Compose */
   registry: 'localhost:4566',
+  /** The emulator's name on the Docker network, allowed as a CloudFront origin in Compose */
+  emulatorHost: 'aws',
+  /** Browsers reach a distribution at `<id>.cloudfront.localhost:4566` */
+  cloudFrontSuffix: 'cloudfront.localhost:4566',
+  /** Upload origin for any local distribution, since browsers send the id in lower case */
+  cloudFrontOrigins: 'http://*.cloudfront.localhost:4566',
 };

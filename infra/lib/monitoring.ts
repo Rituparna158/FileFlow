@@ -8,7 +8,8 @@ import type { IQueue } from 'aws-cdk-lib/aws-sqs';
 import { Construct } from 'constructs';
 
 export interface MonitoringProps {
-  alertEmail: string;
+  /** Without one, the alarms only change state. */
+  alertEmail?: string;
   deadLetterQueue: IQueue;
   validatorFunction: IFunction;
 }
@@ -21,7 +22,7 @@ export class Monitoring extends Construct {
     super(scope, id);
 
     this.topic = new Topic(this, 'Alerts', { displayName: 'FileFlow alerts' });
-    this.topic.addSubscription(new EmailSubscription(props.alertEmail));
+    if (props.alertEmail) this.topic.addSubscription(new EmailSubscription(props.alertEmail));
 
     const period = Duration.minutes(1);
     this.alarmAboveZero(

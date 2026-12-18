@@ -37,6 +37,7 @@ const local = Template.fromStack(
       apiRepository: localFoundation.apiRepository,
       workerRepository: localFoundation.workerRepository,
       imageTag: 'abc123',
+      website: {},
     },
   }),
 );
@@ -191,12 +192,32 @@ test('on AWS, containers pull from the ECR address; locally, from the address im
   assert.match(imageOf(local), /localhost:4566\//);
 });
 
-test('locally, the services run without CloudFront or alarms yet', () => {
+test('locally, the services run behind CloudFront with alarms but no email', () => {
   local.resourceCountIs('AWS::ECS::Service', 2);
   local.resourceCountIs('AWS::ElasticLoadBalancingV2::LoadBalancer', 1);
   local.resourceCountIs('AWS::SecretsManager::Secret', 1);
-  local.resourceCountIs('AWS::CloudFront::Distribution', 0);
-  local.resourceCountIs('AWS::CloudWatch::Alarm', 0);
+  local.resourceCountIs('AWS::CloudFront::Distribution', 1);
+  local.resourceCountIs('AWS::CloudWatch::Alarm', 2);
+  local.resourceCountIs('AWS::SNS::Subscription', 0);
+});
+
+test('locally, the dashboard files are uploaded by a script, without helper Lambdas', () => {
+  local.resourceCountIs('Custom::CDKBucketDeployment', 0);
+  local.resourceCountIs('Custom::S3AutoDeleteObjects', 0);
+});
+
+test('locally, CloudFront sends API calls to the emulator with the secret header', () => {
+  local.hasResourceProperties('AWS::CloudFront::Distribution', {
+    DistributionConfig: Match.objectLike({
+      Origins: Match.arrayWith([
+        Match.objectLike({
+          DomainName: 'aws',
+          CustomOriginConfig: Match.objectLike({ HTTPPort: 80 }),
+          OriginCustomHeaders: [Match.objectLike({ HeaderName: 'x-origin-secret' })],
+        }),
+      ]),
+    }),
+  });
 });
 
 test('cdk destroy removes everything that stores data', () => {

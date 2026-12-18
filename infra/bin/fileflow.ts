@@ -27,6 +27,7 @@ function addLocalStacks() {
           apiRepository: foundation.apiRepository,
           workerRepository: foundation.workerRepository,
           imageTag: getImageTag(),
+          website: {},
         }
       : undefined,
   });

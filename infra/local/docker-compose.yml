@@ -26,6 +26,8 @@ services:
       FLOCI_SERVICES_ECS_DOCKER_NETWORK: fileflow
       # ECS containers get keys for their own IAM role, as on AWS
       FLOCI_SERVICES_ECS_TASK_ROLE_CREDENTIALS_ENABLED: "true"
+      # CloudFront may send /api/* to the load balancer, which listens on Floci's own port 80
+      FLOCI_SERVICES_CLOUDFRONT_ALLOWED_PRIVATE_ORIGIN_HOSTS: aws
     volumes:
       # Lets Floci start real Docker containers for Lambda functions and ECS tasks
       - /var/run/docker.sock:/var/run/docker.sock

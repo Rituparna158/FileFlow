@@ -35,6 +35,16 @@ Differences between the local emulator and AWS found while building FileFlow.
   - With `-c local=true`, the task definitions use the short address. On AWS they use the normal ECR address.
 - **Also:** Floci ignores `EmptyOnDelete`, and keeps pushed images across restarts. `npm run local:down` removes them, so CloudFormation can create the repositories again.
 
-## 5. Tooling
+## 5. CloudFront
+
+With `-c local=true`, the distribution is the same except for:
+
+- **Address:** `http://<distribution id>.cloudfront.localhost:4566`, over HTTP, because Floci runs without TLS. Viewers are allowed on HTTP instead of being redirected to HTTPS.
+- **API origin:** `aws`, port 80, instead of the load balancer's DNS name. Floci refuses origins on private addresses unless they are allowlisted by exact name, and the load balancer's name changes with every deploy. Its listener runs on Floci's own port 80, so `FLOCI_SERVICES_CLOUDFRONT_ALLOWED_PRIVATE_ORIGIN_HOSTS: aws` allows it.
+- **Dashboard files:** `npm run local:website` uploads them, since `BucketDeployment` uses a helper Lambda (see section 1).
+- **Uploads:** the uploads bucket accepts any `http://*.cloudfront.localhost:4566` origin, because browsers send the distribution id in lower case.
+- **Alarms:** created without an email subscription.
+
+## 6. Tooling
 
 - `cdklocal` 3.1.0 prints a deprecation warning. It still works with the versions above.
