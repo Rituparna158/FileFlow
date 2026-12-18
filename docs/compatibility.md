@@ -25,6 +25,16 @@ Differences between the local emulator and AWS found while building FileFlow.
 - **Seen:** a link signed for `image/png` accepted an upload sent as `text/html`. AWS should refuse it with a 403 error, because the content type is part of the signature.
 - **Effect:** locally, only the Lambda catches a wrong file. Test the refusal and the 5-minute expiry on AWS.
 
-## 4. Tooling
+## 4. ECR image addresses
+
+- **Seen:** `docker login`, and later ECS starting a task, failed with `lookup 000000000000.dkr.ecr.us-east-1.localhost: no such host`.
+- **Cause:** Floci names repositories like AWS (`<account>.dkr.ecr.<region>.localhost:4566/<repo>`). Docker Desktop cannot resolve that name.
+- **What we did:**
+  - `FLOCI_SERVICES_ECR_URI_STYLE: path` gives addresses like `localhost:4566/<account>/<region>/<repo>`.
+  - The push script logs in to the host in the repository's address, because Floci's login answer still names the long one.
+  - With `-c local=true`, the task definitions use the short address. On AWS they use the normal ECR address.
+- **Also:** Floci ignores `EmptyOnDelete`, and keeps pushed images across restarts. `npm run local:down` removes them, so CloudFormation can create the repositories again.
+
+## 5. Tooling
 
 - `cdklocal` 3.1.0 prints a deprecation warning. It still works with the versions above.

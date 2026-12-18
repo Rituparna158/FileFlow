@@ -8,4 +8,6 @@ export const LOCAL = {
   webOrigin: 'http://localhost:5173',
   /** The load balancer's port 80, published by Docker Compose */
   loadBalancerUrl: 'http://localhost:4580',
+  /** Where Docker pushes and pulls images, with the path style set in Compose */
+  registry: 'localhost:4566',
 };

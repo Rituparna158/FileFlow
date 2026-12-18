@@ -179,6 +179,18 @@ test('locally, both containers reach the emulator and the API signs links for th
   assert.equal(names.filter((name) => name === 'AWS_ENDPOINT_URL_S3').length, 1);
 });
 
+test('on AWS, containers pull from the ECR address; locally, from the address images were pushed to', () => {
+  const imageOf = (stack: Template) =>
+    JSON.stringify(
+      Object.values(stack.findResources('AWS::ECS::TaskDefinition')).map(
+        (definition) => definition.Properties.ContainerDefinitions[0].Image,
+      ),
+    );
+  assert.match(imageOf(template), /\.dkr\.ecr\./);
+  assert.doesNotMatch(imageOf(local), /\.dkr\.ecr\./);
+  assert.match(imageOf(local), /localhost:4566\//);
+});
+
 test('locally, the services run without CloudFront or alarms yet', () => {
   local.resourceCountIs('AWS::ECS::Service', 2);
   local.resourceCountIs('AWS::ElasticLoadBalancingV2::LoadBalancer', 1);

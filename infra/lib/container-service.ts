@@ -37,7 +37,9 @@ export class ContainerService extends Construct {
 
     const task = new FargateTaskDefinition(this, 'Task', { cpu: 256, memoryLimitMiB: 512 });
     task.addContainer('Container', {
-      image: ContainerImage.fromEcrRepository(props.repository, props.imageTag),
+      image: props.isLocal
+        ? this.localImage(props.repository, props.imageTag)
+        : ContainerImage.fromEcrRepository(props.repository, props.imageTag),
       environment: {
         ...(props.isLocal
           ? { AWS_ENDPOINT_URL: LOCAL.endpointFromContainers, AWS_REGION: Stack.of(this).region }
@@ -51,6 +53,7 @@ export class ContainerService extends Construct {
       stopTimeout: Duration.seconds(30),
     });
     this.taskRole = task.taskRole;
+    if (props.isLocal) props.repository.grantPull(task.obtainExecutionRole());
 
     this.service = new FargateService(this, 'Service', {
       cluster: props.cluster,
@@ -65,5 +68,13 @@ export class ContainerService extends Construct {
     });
     // Without the VPC endpoints and their rules, the container could not download its image.
     this.service.node.addDependency(props.network);
+  }
+
+  /** The address the image was pushed to, since Docker cannot resolve the emulator's ECR hostname */
+  private localImage(repository: IRepository, tag: string): ContainerImage {
+    const { account, region } = Stack.of(this);
+    return ContainerImage.fromRegistry(
+      `${LOCAL.registry}/${account}/${region}/${repository.repositoryName}:${tag}`,
+    );
   }
 }
