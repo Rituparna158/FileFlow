@@ -60,5 +60,21 @@ test('keeps trying a broken file until the last attempt, then marks it failed', 
 
   assert.equal(await processor.process('job-1', 3), false);
   assert.equal(job.status, 'failed');
+  assert.equal(job.error, 'The image could not be read after 3 attempts');
+});
+
+test('hides the details of an unexpected error from the user', async () => {
+  processor = new JobProcessor(
+    { changeStatus: async (_id, status, result = {}) => (job = { ...job, ...result, status }) },
+    {
+      readUpload: async () => {
+        throw new Error('connect ECONNREFUSED 10.0.0.5:443');
+      },
+      saveOutput: async () => {},
+    },
+    createLogger('worker-test'),
+  );
+
+  await processor.process('job-1', 3);
   assert.equal(job.error, 'Processing failed after 3 attempts');
 });

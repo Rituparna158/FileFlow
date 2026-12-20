@@ -1,4 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
+import { UnreadableFileError } from './unreadable-file-error.js';
 
 export interface PdfDetails {
   pageCount: number;
@@ -11,9 +12,9 @@ export interface PdfDetails {
 }
 
 export async function readPdfDetails(input: Uint8Array): Promise<PdfDetails> {
-  const pdf = await PDFDocument.load(input, { updateMetadata: false });
+  const { pdf, pageCount } = await openPdf(input);
   return {
-    pageCount: pdf.getPageCount(),
+    pageCount,
     title: pdf.getTitle() ?? null,
     author: pdf.getAuthor() ?? null,
     subject: pdf.getSubject() ?? null,
@@ -21,6 +22,16 @@ export async function readPdfDetails(input: Uint8Array): Promise<PdfDetails> {
     createdAt: readDate(() => pdf.getCreationDate()),
     modifiedAt: readDate(() => pdf.getModificationDate()),
   };
+}
+
+// A damaged PDF can load and then fail only when its pages are counted.
+async function openPdf(input: Uint8Array): Promise<{ pdf: PDFDocument; pageCount: number }> {
+  try {
+    const pdf = await PDFDocument.load(input, { updateMetadata: false });
+    return { pdf, pageCount: pdf.getPageCount() };
+  } catch (error) {
+    throw new UnreadableFileError('The PDF could not be read', { cause: error });
+  }
 }
 
 // pdf-lib throws on badly formatted dates, which should not fail the whole job.

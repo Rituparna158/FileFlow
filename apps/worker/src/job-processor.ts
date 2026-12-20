@@ -1,6 +1,7 @@
 import { MAX_RECEIVE_COUNT, type JobRepository, type Logger } from '@fileflow/shared';
 import type { FileStore } from './file-store.js';
 import { processFile } from './processors/index.js';
+import { UnreadableFileError } from './processors/unreadable-file-error.js';
 
 export class JobProcessor {
   constructor(
@@ -32,8 +33,10 @@ export class JobProcessor {
     } catch (error) {
       log.error({ err: error }, 'Processing failed');
       if (attempt >= MAX_RECEIVE_COUNT) {
+        // Other errors may hold internal details, so the user sees only a general message
+        const reason = error instanceof UnreadableFileError ? error.message : 'Processing failed';
         await this.jobs.changeStatus(jobId, 'failed', {
-          error: `Processing failed after ${attempt} attempts`,
+          error: `${reason} after ${attempt} attempts`,
         });
         log.error('Job marked as failed');
       }

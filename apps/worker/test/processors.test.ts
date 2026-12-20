@@ -23,7 +23,10 @@ test('does not enlarge a small image', async () => {
 
 test('fails on a broken image', async () => {
   const image = await createImage(1600, 800);
-  await assert.rejects(createThumbnail(image.subarray(0, 60)));
+  await assert.rejects(createThumbnail(image.subarray(0, 60)), {
+    name: 'UnreadableFileError',
+    message: 'The image could not be read',
+  });
 });
 
 test('reads the page count and metadata of a PDF', async () => {
@@ -39,5 +42,8 @@ test('reads the page count and metadata of a PDF', async () => {
 });
 
 test('fails on a broken PDF', async () => {
-  await assert.rejects(readPdfDetails(Buffer.from('%PDF-1.7\nthis is not a real PDF')));
+  await assert.rejects(readPdfDetails(Buffer.from('%PDF-1.7\nthis is not a real PDF')), {
+    name: 'UnreadableFileError',
+    message: 'The PDF could not be read',
+  });
 });
