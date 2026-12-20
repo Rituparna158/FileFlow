@@ -12,7 +12,7 @@
     "local:foundation": "cdklocal deploy FileFlowFoundation -c local=true --require-approval never",
     "local:images": "tsx --env-file=../.env.local scripts/push-images.ts",
     "local:hosting": "cdklocal deploy FileFlowApp -c local=true -c hosting=true --require-approval never --outputs-file local/outputs.json",
-    "local:destroy": "cdklocal destroy --all -c local=true -c hosting=true --force",
+    "local:destroy": "tsx --env-file=../.env.local scripts/empty-buckets.ts && cdklocal destroy --all -c local=true -c hosting=true --force",
     "local:env": "tsx scripts/write-local-env.ts",
     "local:website": "tsx --env-file=../.env.local scripts/upload-website.ts",
     "local:check": "tsx scripts/check-local.ts",

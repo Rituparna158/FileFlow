@@ -45,6 +45,12 @@ With `-c local=true`, the distribution is the same except for:
 - **Uploads:** the uploads bucket accepts any `http://*.cloudfront.localhost:4566` origin, because browsers send the distribution id in lower case.
 - **Alarms:** created without an email subscription.
 
-## 6. Tooling
+## 6. Destroying the stacks
+
+- **Seen:** `cdk destroy` failed with `The bucket you tried to delete is not empty` for the uploads, outputs and website buckets.
+- **Cause:** `autoDeleteObjects` is off locally (see section 1), so nothing empties the buckets first.
+- **What we did:** `npm run local:destroy` empties the three buckets, then runs `cdk destroy --all`. On AWS, `autoDeleteObjects` empties them.
+
+## 7. Tooling
 
 - `cdklocal` 3.1.0 prints a deprecation warning. It still works with the versions above.
