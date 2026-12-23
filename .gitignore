@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.log
+
+# CDK build output and deployed resource names
+cdk.out/
+infra/local/outputs.json
+infra/aws-outputs.json
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Generated test files
+samples/
