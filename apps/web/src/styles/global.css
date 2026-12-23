@@ -1,0 +1,74 @@
+:root {
+  --text: #16202e;
+  --text-muted: #5a6678;
+  --border: #dde2ea;
+  --surface: #ffffff;
+  --background: #f5f7fa;
+
+  --primary: #1f3fbf;
+  --primary-hover: #18329a;
+  --primary-soft: #eaeefc;
+
+  --success: #13693f;
+  --success-soft: #e0f4e9;
+  --danger: #ad2418;
+  --danger-soft: #fdebe9;
+
+  --radius: 0.75rem;
+  --radius-small: 0.5rem;
+
+  color: var(--text);
+  font-family: 'Figtree Variable', system-ui, sans-serif;
+  line-height: 1.5;
+  background: var(--background);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2 {
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  outline-offset: 2px;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 4s;
+  }
+}

@@ -1,0 +1,87 @@
+.zone {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 2rem;
+  background: var(--surface);
+  border: 2px dashed #b9c3d3;
+  border-radius: var(--radius);
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.dragging {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: 50%;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  overflow-wrap: anywhere;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--text-muted);
+}
+
+.button {
+  flex: none;
+  padding: 0.625rem 1.25rem;
+  color: white;
+  font-weight: 600;
+  background: var(--primary);
+  border: 0;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--primary-hover);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.errors {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  overflow-wrap: anywhere;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: var(--radius-small);
+}
+
+@media (max-width: 40rem) {
+  .zone {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+  }
+
+  .button {
+    width: 100%;
+  }
+}

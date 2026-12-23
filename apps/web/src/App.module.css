@@ -1,0 +1,29 @@
+.main {
+  display: grid;
+  gap: 2rem;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 5rem;
+}
+
+.intro h1 {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.intro p {
+  margin-top: 0.375rem;
+  color: var(--text-muted);
+  font-size: 1.0625rem;
+}
+
+@media (max-width: 40rem) {
+  .main {
+    gap: 1.5rem;
+    padding: 2rem 1rem 3rem;
+  }
+
+  .intro h1 {
+    font-size: 1.625rem;
+  }
+}

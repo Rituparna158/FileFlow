@@ -1,0 +1,46 @@
+{
+  "name": "fileflow",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "infra"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "upload": "npm run upload -w apps/api --",
+    "local:up": "docker compose -f infra/local/docker-compose.yml up -d --wait",
+    "local:down": "npm run local:reset -w infra && docker compose -f infra/local/docker-compose.yml --profile app down",
+    "local:logs": "docker compose -f infra/local/docker-compose.yml logs -f",
+    "local:deploy": "npm run local:bootstrap -w infra && npm run local:deploy -w infra && npm run local:env -w infra",
+    "local:images": "npm run local:foundation -w infra && npm run local:images -w infra",
+    "local:hosting": "npm run local:images && npm run local:hosting -w infra && npm run local:env -w infra",
+    "local:website": "npm run build -w apps/web && npm run local:website -w infra",
+    "local:destroy": "npm run local:destroy -w infra",
+    "local:check": "npm run local:check -w infra",
+    "local:start": "npm run local:down && npm run local:up && npm run local:deploy && npm run local:check",
+    "dev": "concurrently -k -n api,worker,web -c blue,magenta,green \"npm run dev -w apps/api\" \"npm run dev -w apps/worker\" \"npm run dev -w apps/web\"",
+    "samples": "npm run samples -w apps/worker",
+    "local:queues": "npm run local:queues -w infra",
+    "app:up": "docker compose -f infra/local/docker-compose.yml --profile app up -d --build --wait",
+    "app:check": "npm run app:check -w infra",
+    "app:down": "docker compose -f infra/local/docker-compose.yml rm --stop --force api worker web",
+    "aws:foundation": "npm run build -w apps/web && npm run aws:foundation -w infra",
+    "aws:images": "npm run aws:images -w infra",
+    "aws:diff": "npm run build -w apps/web && npm run aws:diff -w infra",
+    "aws:deploy": "npm run build -w apps/web && npm run aws:deploy -w infra",
+    "aws:destroy": "npm run build -w apps/web && npm run aws:destroy -w infra",
+    "app:logs": "docker compose -f infra/local/docker-compose.yml logs -f api worker"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}
